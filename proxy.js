@@ -41,7 +41,7 @@ export async function proxy(request) {
       return res;
     }
 
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', user.id)
@@ -50,7 +50,12 @@ export async function proxy(request) {
     if (!profile || (profile.role !== 'ADMIN' && profile.role !== 'SUPERADMIN')) {
       const res = NextResponse.redirect(new URL('/', request.url));
       res.headers.set('x-debug-has-user', 'true');
+      res.headers.set('x-debug-user-id', user.id);
       res.headers.set('x-debug-role', profile?.role || 'none');
+      res.headers.set(
+        'x-debug-profile-error',
+        profileError ? `${profileError.code || ''}:${profileError.message || ''}` : 'none'
+      );
       return res;
     }
   }
