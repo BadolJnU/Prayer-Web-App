@@ -27,9 +27,18 @@ export async function proxy(request) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const debugCookieNames = request.cookies
+    .getAll()
+    .map((c) => c.name)
+    .filter((n) => n.includes('sb-') || n.includes('auth'))
+    .join(',');
+
   if (request.nextUrl.pathname.startsWith('/admin')) {
     if (!user) {
-      return NextResponse.redirect(new URL('/login?next=/admin', request.url));
+      const res = NextResponse.redirect(new URL('/login?next=/admin', request.url));
+      res.headers.set('x-debug-has-user', 'false');
+      res.headers.set('x-debug-cookies', debugCookieNames || 'none');
+      return res;
     }
 
     const { data: profile } = await supabase
@@ -39,10 +48,15 @@ export async function proxy(request) {
       .maybeSingle();
 
     if (!profile || (profile.role !== 'ADMIN' && profile.role !== 'SUPERADMIN')) {
-      return NextResponse.redirect(new URL('/', request.url));
+      const res = NextResponse.redirect(new URL('/', request.url));
+      res.headers.set('x-debug-has-user', 'true');
+      res.headers.set('x-debug-role', profile?.role || 'none');
+      return res;
     }
   }
 
+  response.headers.set('x-debug-has-user', user ? 'true' : 'false');
+  response.headers.set('x-debug-cookies', debugCookieNames || 'none');
   return response;
 }
 
