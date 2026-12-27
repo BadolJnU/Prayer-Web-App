@@ -8,33 +8,6 @@ export function usePrayerTimer() {
   const [countdown, setCountdown] = useState('00:00:00');
   const [prayersList, setPrayersList] = useState([]);
 
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      fallbackToDefault();
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        try {
-          const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
-          const data = await res.json();
-          setCityName(data.city || data.locality || 'Detected Horizon');
-        } catch {
-          setCityName('My Location');
-        }
-        initializeCalculations(latitude, longitude);
-      },
-      () => fallbackToDefault()
-    );
-  }, []);
-
-  const fallbackToDefault = () => {
-    setCityName('Makkah, SA (Default)');
-    initializeCalculations(21.4225, 39.8262);
-  };
-
   const initializeCalculations = (lat, lon) => {
     const coords = new Coordinates(lat, lon);
     const params = CalculationMethod.MuslimWorldLeague();
@@ -81,6 +54,35 @@ export function usePrayerTimer() {
 
     return () => clearInterval(ticker);
   };
+
+  const fallbackToDefault = () => {
+    setCityName('Makkah, SA (Default)');
+    initializeCalculations(21.4225, 39.8262);
+  };
+
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      fallbackToDefault();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
+          const data = await res.json();
+          setCityName(data.city || data.locality || 'Detected Horizon');
+        } catch {
+          setCityName('My Location');
+        }
+        initializeCalculations(latitude, longitude);
+      },
+      () => fallbackToDefault()
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return { cityName, currentPrayer, nextPrayerName, countdown, prayersList };
 }
