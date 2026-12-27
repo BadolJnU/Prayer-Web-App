@@ -27,41 +27,22 @@ export async function proxy(request) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const debugCookieNames = request.cookies
-    .getAll()
-    .map((c) => c.name)
-    .filter((n) => n.includes('sb-') || n.includes('auth'))
-    .join(',');
-
   if (request.nextUrl.pathname.startsWith('/admin')) {
     if (!user) {
-      const res = NextResponse.redirect(new URL('/login?next=/admin', request.url));
-      res.headers.set('x-debug-has-user', 'false');
-      res.headers.set('x-debug-cookies', debugCookieNames || 'none');
-      return res;
+      return NextResponse.redirect(new URL('/login?next=/admin', request.url));
     }
 
-    const { data: profile, error: profileError } = await supabase
+    const { data: profile } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', user.id)
       .maybeSingle();
 
     if (!profile || (profile.role !== 'ADMIN' && profile.role !== 'SUPERADMIN')) {
-      const res = NextResponse.redirect(new URL('/', request.url));
-      res.headers.set('x-debug-has-user', 'true');
-      res.headers.set('x-debug-user-id', user.id);
-      res.headers.set('x-debug-role', profile?.role || 'none');
-      res.headers.set(
-        'x-debug-profile-error',
-        profileError ? `${profileError.code || ''}:${profileError.message || ''}` : 'none'
-      );
-      return res;
+      return NextResponse.redirect(new URL('/', request.url));
     }
   }
 
-  response.headers.set('x-debug-has-user', user ? 'true' : 'false');
-  response.headers.set('x-debug-cookies', debugCookieNames || 'none');
   return response;
 }
 
