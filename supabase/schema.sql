@@ -121,6 +121,30 @@ as $$
   select coalesce(public.current_user_role() in ('ADMIN', 'SUPERADMIN'), false);
 $$;
 
+-- ---------- Base table grants ----------
+-- RLS policies only govern which rows are visible; Postgres still requires
+-- the underlying GRANT before any access is allowed, including via
+-- Supabase's PostgREST API using the anon/authenticated roles.
+
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update, delete on
+  public.profiles,
+  public.site_content,
+  public.hadith_posts,
+  public.events,
+  public.restaurants,
+  public.offers
+to authenticated;
+
+grant select on
+  public.site_content,
+  public.hadith_posts,
+  public.events,
+  public.restaurants,
+  public.offers
+to anon;
+
 -- ---------- RLS ----------
 
 alter table public.profiles enable row level security;
