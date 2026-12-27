@@ -1,6 +1,6 @@
 export default function HeroBanner({ city, nextName, timer, current }) {
   return (
-    <header className="relative h-[70vh] flex items-center justify-center overflow-hidden pt-16">
+    <header className="relative h-[70vh] flex items-center justify-center overflow-hidden">
       <div 
         className="absolute inset-0 bg-cover bg-center transform scale-105"
         style={{ backgroundImage: `url('https://images.unsplash.com/photo-1564507592333-c60657eea523?auto=format&fit=crop&w=1920&q=80')` }}

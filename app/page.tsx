@@ -1,17 +1,15 @@
-'use client';
-import Navbar from '../components/core/navbar';
-import HeroBanner from '../components/home/heroBanner';
-import PrayerGrid from '../components/home/prayerGrid';
-import { usePrayerTimer } from '../hooks/usePrayerTimer';
+import PrayerSection from '@/components/home/PrayerSection';
+import RestaurantSection from '@/components/home/RestaurantSection';
+import OfferSection from '@/components/home/OfferSection';
+
+export const dynamic = 'force-dynamic';
 
 export default function Home() {
-  const { cityName, nextPrayerName, countdown, currentPrayer, prayersList } = usePrayerTimer();
-
   return (
     <div className="min-h-screen bg-slate-950 text-white font-sans">
-      <Navbar />
-      <HeroBanner city={cityName} nextName={nextPrayerName} timer={countdown} current={currentPrayer} />
-      <PrayerGrid prayers={prayersList} nextName={nextPrayerName} />
+      <PrayerSection />
+      <RestaurantSection />
+      <OfferSection />
     </div>
   );
 }
